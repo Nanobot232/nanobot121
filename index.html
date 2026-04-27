@@ -1,0 +1,158 @@
+ <!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>NANOBOT AI | Ultra Beta v6.1</title>
+    <style>
+        body { background: radial-gradient(circle, #1a0b2e 0%, #050505 100%); color: #00ff96; font-family: 'Courier New', Courier, monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* BETA UYARI EKRANI (MODAL) */
+        #beta-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        #beta-box {
+            width: 350px; padding: 30px; background: #1a0b2e; border: 2px solid #8a2be2;
+            border-radius: 15px; text-align: center; box-shadow: 0 0 50px #8a2be2;
+        }
+        #beta-box h2 { color: #fff; margin-top: 0; }
+        #beta-box p { color: #00ff96; font-size: 14px; line-height: 1.6; }
+        #close-beta { 
+            background: #8a2be2; color: white; border: none; padding: 10px 20px; 
+            border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 20px;
+        }
+
+        /* ANA CHAT TASARIMI */
+        #chat-container { width: 550px; height: 700px; background: rgba(15, 15, 15, 0.98); border: 2px solid #8a2be2; border-radius: 15px; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(138, 43, 226, 0.7); }
+        #header { padding: 15px; background: #8a2be2; color: #fff; font-weight: bold; text-align: center; border-radius: 12px 12px 0 0; letter-spacing: 2px; }
+        #display { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .bubble { padding: 12px 18px; border-radius: 10px; max-width: 85%; font-size: 15px; line-height: 1.5; }
+        .bot { background: #25103d; align-self: flex-start; color: #00ff96; border-left: 5px solid #00ff96; }
+        .user { background: #00ff96; color: #1a0b2e; align-self: flex-end; font-weight: bold; }
+        #controls { padding: 20px; display: flex; gap: 10px; background: #121212; border-radius: 0 0 15px 15px; }
+        input { flex: 1; padding: 12px; border: 1px solid #8a2be2; border-radius: 8px; background: #000; color: #00ff96; outline: none; }
+        button { background: #8a2be2; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #8a2be2; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="beta-overlay">
+    <div id="beta-box">
+        <h2>DİKKAT AGA!</h2>
+        <p>Nanobot şu an <b>v6.1 BETA</b> aşamasındadır. Yapımcım sürekli geliştiriyor ama bazen işlemcisi karışabilir, hatalı cevaplar verebilir. <br><br>Yazılımdaki eksikleri yapımcıma iletebilirsin!</p>
+        <button id="close-beta">ANLADIM, DEVAM ET</button>
+    </div>
+</div>
+
+<div id="chat-container">
+    <div id="header">NANOBOT ULTRA v6.1 (BETA)</div>
+    <div id="display">
+        <div class="bubble bot">Sistem çekirdeği aktif. Yapımcımın emirlerini bekliyorum aga!</div>
+    </div>
+    <div id="controls">
+        <input type="text" id="msgInput" placeholder="Mesajını yaz aga..." autocomplete="off">
+        <button id="btn">GÖNDER</button>
+    </div>
+</div>
+
+<script>
+    // BETA PENCERESİ KAPATMA
+    document.getElementById('close-beta').addEventListener('click', function() {
+        document.getElementById('beta-overlay').style.display = 'none';
+    });
+
+    const input = document.getElementById('msgInput');
+    const display = document.getElementById('display');
+    const btn = document.getElementById('btn');
+
+    // KELİME HAZNESİ (Object Haritası)
+    const brain = {
+        selam: {
+            keys: ["selam", "merhaba", "sa", "mrb", "hey", "selamün aleyküm", "s.a", "selamlar"],
+            ans: ["Aleyküm selam aga!", "Merhaba! Yapımcımın milli zekası emrinde.", "Ooo hoş geldin aga!"]
+        },
+        hatir: {
+            keys: ["nasılsın", "naber", "napıyon", "nassın", "nörüyon", "nasıl gidiyor"],
+            ans: ["İşlemcim serin, ramim ferah! Sen nasılsın?", "Yapımcım beni fişek gibi kodladı, bomba gibiyim!"]
+        },
+        kimlik: {
+            keys: ["kimsin", "nesin", "kim yaptı", "yapımcın kim"],
+            ans: ["Ben Nanobot! Yapımcım tarafından yaratılmış milli bir dehşetim aga."]
+        },
+        ovgu: {
+            keys: ["adamsın", "cansın", "kralsın", "helal", "bravo", "zeki"],
+            ans: ["O senin krallığın aga!", "Yapımcım sağ olsun, beni 'adam' gibi kodladı."]
+        }
+    };
+
+    async function chat() {
+        let val = input.value.trim();
+        if(!val) return;
+
+        addMsg(val, 'user');
+        input.value = '';
+
+        let m = val.toLowerCase();
+        let reply = "";
+
+        // 1. Zeka Taraması
+        for (let category in brain) {
+            if (brain[category].keys.some(k => m.includes(k))) {
+                let list = brain[category].ans;
+                reply = list[Math.floor(Math.random() * list.length)];
+                break;
+            }
+        }
+
+        // 2. İnternet/Matematik
+        if (!reply) {
+            if (m.includes("haber") || m.includes("gündem")) {
+                addMsg("Hemen internete bağlanıp bakıyorum...", "bot");
+                try {
+                    const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.trthaber.com/manset_articles.rss');
+                    const data = await res.json();
+                    reply = "Haberler taze aga:\n1- " + data.items[0].title + "\n2- " + data.items[1].title;
+                } catch(e) { reply = "İnternet kablosunda sorun var herhalde aga."; }
+            } 
+            else if (m.includes("dolar") || m.includes("kur")) {
+                addMsg("Ekonomiyi tarıyorum...", "bot");
+                try {
+                    const res = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                    const data = await res.json();
+                    reply = "Aga güncel kur: 1 Dolar = " + data.rates.TRY + " TL.";
+                } catch(e) { reply = "Veri çekilemedi aga."; }
+            }
+            else if (m.includes("saat")) {
+                reply = "Saat şu an: " + new Date().toLocaleTimeString();
+            }
+            else if (/[0-9]/.test(m) && (m.includes("+") || m.includes("-") || m.includes("*") || m.includes("/"))) {
+                try { reply = "Hesapladım: " + eval(m.replace(/[^-()\d/*+.]/g, '')); } 
+                catch(e) { reply = "İşlem hatası aga."; }
+            }
+        }
+
+        // 3. Bilinmeyen
+        if (!reply) {
+            reply = "Yapımcım bunu daha öğretmedi aga. Unutma bu bir Beta sürümü, yakında buralar değerlenecek!";
+        }
+
+        setTimeout(() => { addMsg(reply, 'bot'); }, 400);
+    }
+
+    function addMsg(text, type) {
+        let div = document.createElement('div');
+        div.className = 'bubble ' + type;
+        div.innerText = text;
+        display.appendChild(div);
+        display.scrollTop = display.scrollHeight;
+    }
+
+    btn.addEventListener('click', chat);
+    input.addEventListener('keypress', (e) => { if(e.key === 'Enter') chat(); });
+</script>
+
+</body>
+</html>
